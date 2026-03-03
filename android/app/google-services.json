@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "291837546559",
+    "project_id": "company-wifi-attendance",
+    "storage_bucket": "company-wifi-attendance.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:291837546559:android:aa235cce9bde76cc74a88a",
+        "android_client_info": {
+          "package_name": "com.example.company_wifi_attendance"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCl6qdl0ry1EVZBXhIcPHt6GbJeuk5QF4o"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
