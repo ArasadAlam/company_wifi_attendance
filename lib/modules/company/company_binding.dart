@@ -3,11 +3,10 @@ import 'package:get/get.dart';
 import 'company_controller.dart';
 
 
-class CompanyBinding extends Bindings {
+
+class CompanyAttendanceBinding extends Bindings {
   @override
   void dependencies() {
-    Get.lazyPut<CompanyController>(
-          () => CompanyController(),
-    );
+    Get.lazyPut<CompanyLeaderAttendanceController>(() => CompanyLeaderAttendanceController());
   }
 }

@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-
+import '../master/create_employee.dart';
 import 'company_controller.dart';
 import 'create_employee_view.dart';
+
+
+
+
 import 'employee_list_view.dart';
-import 'attendance_view.dart';
 import 'leader_list_view.dart';
-import 'leader_attendance_view.dart';
+import 'company_leader_attendance_view.dart';
 import 'set_location_view.dart';
 import '../login/login_view.dart';   // 👈 LoginView import
 
-class CompanyView extends GetView<CompanyController> {
+class CompanyView extends GetView<CompanyLeaderAttendanceController> {
   const CompanyView({super.key});
 
   @override
@@ -56,7 +59,7 @@ class CompanyView extends GetView<CompanyController> {
                               onPressed: () {
 
                                 /// Go To Login Page
-                                Get.offAll(() => const LoginView());
+                                Get.back();
 
                               },
                             ),
@@ -164,20 +167,19 @@ class CompanyView extends GetView<CompanyController> {
                     Get.to(() => CreateEmployeeView());
                   }),
 
-                  buildCard(Icons.list_alt,"Employee List",(){
-                    Get.to(() => EmployeeListView());
-                  }),
+                  // buildCard(Icons.list_alt,"EMPLOYEE_LIST",(){
+                  //   Get.to(() => CompanyEmployeeListView());
+                  // }),
 
-                  buildCard(Icons.calendar_today,"Date Wise Attendance",(){
-                    Get.to(() => AttendanceView());
-                  }),
+
+
 
                   buildCard(Icons.people,"Leader List",(){
                     Get.to(() => LeaderListView());
                   }),
 
                   buildCard(Icons.person,"Leader Attendance",(){
-                    Get.to(() => LeaderAttendanceView());
+                    Get.to(() => CompanyLeaderAttendanceView());
                   }),
 
                   buildCard(Icons.location_on,"Set Location",(){

@@ -1,29 +1,40 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import '../company/employee_list_view.dart';
 import 'create_employee.dart';
-import 'employee_list.dart';
+import 'employee_list_view.dart';
+import 'home_controller.dart';
 
 class MasterView extends StatelessWidget {
-  const MasterView({Key? key}) : super(key: key);
+  MasterView({super.key});
+
+  final HomeController controller = Get.put(HomeController());
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xfff2f2f2),
-      body: Column(
-        children: [
-          _headerSection(),
-          const SizedBox(height: 30),
-          _menuSection(context),
-        ],
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              _headerSection(),
+              const SizedBox(height: 30),
+              _menuSection(context),
+              const SizedBox(height: 40),
+              _sendNotificationSection(),
+            ],
+          ),
+        ),
       ),
     );
   }
 
+  /// HEADER SECTION
   Widget _headerSection() {
     return Container(
-      height: 260,
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 40),
+      padding: const EdgeInsets.fromLTRB(20, 30, 20, 25),
       decoration: const BoxDecoration(
         color: Color(0xffF5A623),
         borderRadius: BorderRadius.only(
@@ -34,57 +45,74 @@ class MasterView extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          /// Title Row
+
+          /// TOP BAR
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: const [
-              Text(
-                "Attendance Tracker",
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
+            children: [
+              GestureDetector(
+                onTap: () {
+                  Get.back();
+                },
+                child: const Icon(
+                  Icons.arrow_back,
                   color: Colors.white,
+                  size: 26,
                 ),
               ),
-              Icon(Icons.settings, color: Colors.white)
+
+              const Text(
+                "Attendance Tracker",
+                style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white),
+              ),
+
+              const Icon(Icons.settings, color: Colors.white),
             ],
           ),
+
           const SizedBox(height: 25),
 
-          /// Profile
+          /// PROFILE
           Row(
-            children: const [
-              CircleAvatar(
+            children: [
+              const CircleAvatar(
                 radius: 35,
-                backgroundImage: AssetImage("assets/profile.jpg"),
+                child: Icon(Icons.person, size: 35),
               ),
-              SizedBox(width: 15),
+
+              const SizedBox(width: 15),
+
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+                children: const [
+
                   Text(
                     "Shaheen Uddin Ahmad",
                     style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white),
                   ),
+
                   SizedBox(height: 5),
+
                   Text(
                     "Artificial Soft",
                     style: TextStyle(
-                      fontSize: 13,
-                      color: Colors.white70,
-                    ),
+                        fontSize: 13,
+                        color: Colors.white70),
                   ),
                 ],
-              ),
+              )
             ],
           ),
-          const SizedBox(height: 15),
 
-          /// Badge
+          const SizedBox(height: 20),
+
+          /// ROLE TAG
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 6),
             decoration: BoxDecoration(
@@ -98,35 +126,96 @@ class MasterView extends StatelessWidget {
                 color: Color(0xffF5A623),
               ),
             ),
-          ),
+          )
         ],
       ),
     );
   }
 
+  /// MENU SECTION
   Widget _menuSection(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 25),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
+
+          /// CREATE EMPLOYEE CARD
           _menuCard(
             context: context,
             icon: Icons.person_add,
             title: "Create Employee",
-            page: CreateEmployee(),
+            page: CreateEmployeeView(),
           ),
+
+          /// EMPLOYEE LIST CARD
           _menuCard(
             context: context,
             icon: Icons.list,
             title: "Employee List",
-            page: EmployeeList(),
+            page: MasterEmployeeListView(),
           ),
         ],
       ),
     );
   }
 
+  /// SEND NOTIFICATION
+  Widget _sendNotificationSection() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 40),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+
+          const Text(
+            "Send Notification",
+            style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold),
+          ),
+
+          const SizedBox(height: 15),
+
+          TextField(
+            controller: controller.messageController,
+            decoration: InputDecoration(
+              hintText: "Enter notification message",
+              filled: true,
+              fillColor: Colors.white,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 15),
+
+          SizedBox(
+            width: double.infinity,
+            height: 50,
+            child: ElevatedButton(
+              onPressed: controller.sendNotificationToAll,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xffF5A623),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              child: const Text(
+                "Send Notification",
+                style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold),
+              ),
+            ),
+          )
+        ],
+      ),
+    );
+  }
+
+  /// MENU CARD
   Widget _menuCard({
     required BuildContext context,
     required IconData icon,
@@ -135,12 +224,7 @@ class MasterView extends StatelessWidget {
   }) {
     return GestureDetector(
       onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => page,
-          ),
-        );
+        Get.to(() => page);
       },
       child: Container(
         height: 140,
@@ -159,17 +243,23 @@ class MasterView extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
+
             CircleAvatar(
               radius: 28,
               backgroundColor: Colors.grey.shade100,
-              child: Icon(icon, size: 30, color: const Color(0xffF5A623)),
+              child: Icon(
+                icon,
+                size: 30,
+                color: const Color(0xffF5A623),
+              ),
             ),
+
             const SizedBox(height: 15),
+
             Text(
               title,
               style: const TextStyle(
-                fontWeight: FontWeight.w500,
-              ),
+                  fontWeight: FontWeight.w500),
             )
           ],
         ),

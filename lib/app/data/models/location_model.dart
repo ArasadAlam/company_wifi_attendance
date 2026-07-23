@@ -5,7 +5,8 @@ class LocationModel {
 
   LocationModel({
     required this.latitude,
-    required this.longitude
+    required this.longitude,
+    required String time
   });
 
   Map<String, dynamic> toJson() {

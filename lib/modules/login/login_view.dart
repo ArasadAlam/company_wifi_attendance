@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import '../../app/core/app_colors.dart';
 import 'login_viewmodel.dart';
 
 class LoginView extends GetView<LoginViewModel> {
@@ -13,52 +12,28 @@ class LoginView extends GetView<LoginViewModel> {
   Widget build(BuildContext context) {
 
     return Scaffold(
+      backgroundColor: Colors.white,
+
       body: Stack(
         children: [
 
-          /// Gradient Background
-          Container(
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  Color(0xff6A5AE0),
-                  Color(0xffB36CFF),
-                ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-            ),
-          ),
+          Container(color: Colors.white),
 
-          /// Floating Circle Top
+          /// Top Circle
           Positioned(
             top: -80,
             right: -80,
-            child: Container(
-              height: 250,
-              width: 250,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white.withOpacity(.08),
-              ),
-            ),
+            child: _buildCircle(250),
           ),
 
-          /// Floating Circle Bottom
+          /// Bottom Circle
           Positioned(
             bottom: -100,
             left: -100,
-            child: Container(
-              height: 300,
-              width: 300,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white.withOpacity(.08),
-              ),
-            ),
+            child: _buildCircle(300),
           ),
 
-          /// Main Content
+          /// Main Card
           Center(
             child: SingleChildScrollView(
               child: Padding(
@@ -68,29 +43,32 @@ class LoginView extends GetView<LoginViewModel> {
                   borderRadius: BorderRadius.circular(30),
 
                   child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+                    filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
 
                     child: Container(
                       padding: const EdgeInsets.all(28),
 
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(.15),
+                        color: Colors.white,
                         borderRadius: BorderRadius.circular(30),
 
-                        border: Border.all(
-                          color: Colors.white.withOpacity(.2),
-                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(.08),
+                            blurRadius: 20,
+                            offset: const Offset(0, 10),
+                          )
+                        ],
                       ),
 
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
 
-                          /// Logo
                           const Icon(
                             Icons.auto_graph,
                             size: 70,
-                            color: Colors.white,
+                            color: Colors.black87,
                           ),
 
                           const SizedBox(height: 10),
@@ -100,7 +78,7 @@ class LoginView extends GetView<LoginViewModel> {
                             style: GoogleFonts.poppins(
                               fontSize: 22,
                               fontWeight: FontWeight.bold,
-                              color: Colors.white,
+                              color: Colors.black,
                               letterSpacing: 1.2,
                             ),
                           ),
@@ -109,7 +87,17 @@ class LoginView extends GetView<LoginViewModel> {
                             "THE FUTURE IS ON",
                             style: GoogleFonts.poppins(
                               fontSize: 10,
-                              color: Colors.white70,
+                              color: Colors.grey,
+                              letterSpacing: 1.5,
+                            ),
+                          ),
+
+
+                          Text(
+                            "THE FUTURE IS OFF",
+                            style: GoogleFonts.poppins(
+                              fontSize: 10,
+                              color: Colors.grey,
                               letterSpacing: 1.5,
                             ),
                           ),
@@ -117,23 +105,21 @@ class LoginView extends GetView<LoginViewModel> {
                           const SizedBox(height: 35),
 
                           Text(
-                            "Attendance\nTracker",
+                            "Attendance Tracker",
                             textAlign: TextAlign.center,
                             style: GoogleFonts.poppins(
                               fontSize: 26,
                               fontWeight: FontWeight.w500,
-                              color: Colors.white,
+                              color: Colors.black,
                             ),
                           ),
 
                           const SizedBox(height: 40),
 
-                          /// Name Label
+                          /// Name
                           _buildLabel("Name"),
-
                           const SizedBox(height: 8),
 
-                          /// Name Field
                           _buildTextField(
                             controller.nameController,
                             Icons.person,
@@ -141,21 +127,19 @@ class LoginView extends GetView<LoginViewModel> {
 
                           const SizedBox(height: 20),
 
-                          /// Password Label
+                          /// Password
                           _buildLabel("Password"),
-
                           const SizedBox(height: 8),
 
-                          /// Password Field
-                          _buildTextField(
+                          Obx(() => _buildTextField(
                             controller.passwordController,
                             Icons.lock,
-                            obscureText: true,
-                          ),
+                            obscureText: controller.isPasswordHidden.value,
+                            isPassword: true,
+                          )),
 
-                          const SizedBox(height: 50),
+                          const SizedBox(height: 45),
 
-                          /// Login Button
                           GestureDetector(
                             onTap: controller.login,
 
@@ -165,13 +149,7 @@ class LoginView extends GetView<LoginViewModel> {
 
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(20),
-
-                                gradient: const LinearGradient(
-                                  colors: [
-                                    Color(0xffFF9A9E),
-                                    Color(0xffFAD0C4),
-                                  ],
-                                ),
+                                color: Colors.black,
 
                                 boxShadow: [
                                   BoxShadow(
@@ -187,14 +165,13 @@ class LoginView extends GetView<LoginViewModel> {
                                   "Login",
                                   style: GoogleFonts.poppins(
                                     fontSize: 20,
-                                    color: Colors.black87,
+                                    color: Colors.white,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
                               ),
                             ),
                           ),
-
                         ],
                       ),
                     ),
@@ -208,6 +185,18 @@ class LoginView extends GetView<LoginViewModel> {
     );
   }
 
+  /// Floating Circle
+  Widget _buildCircle(double size) {
+    return Container(
+      height: size,
+      width: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: Colors.grey.withOpacity(.1),
+      ),
+    );
+  }
+
   /// Label
   Widget _buildLabel(String text) {
     return Align(
@@ -216,7 +205,7 @@ class LoginView extends GetView<LoginViewModel> {
         text,
         style: GoogleFonts.poppins(
           fontSize: 14,
-          color: Colors.white,
+          color: Colors.black87,
           fontWeight: FontWeight.w500,
         ),
       ),
@@ -228,27 +217,38 @@ class LoginView extends GetView<LoginViewModel> {
       TextEditingController controller,
       IconData icon, {
         bool obscureText = false,
+        bool isPassword = false,
       }) {
+    final vm = Get.find<LoginViewModel>();
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(.2),
+        color: Colors.grey.shade100,
         borderRadius: BorderRadius.circular(14),
       ),
 
       child: TextField(
         controller: controller,
         obscureText: obscureText,
-
-        style: const TextStyle(color: Colors.white),
+        style: const TextStyle(color: Colors.black),
 
         decoration: InputDecoration(
           border: InputBorder.none,
 
-          prefixIcon: Icon(
-            icon,
-            color: Colors.white,
-          ),
+          prefixIcon: Icon(icon, color: Colors.black54),
+
+          /// 👁 Show Hide Password Icon
+          suffixIcon: isPassword
+              ? IconButton(
+            icon: Icon(
+              vm.isPasswordHidden.value
+                  ? Icons.visibility_off
+                  : Icons.visibility,
+              color: Colors.black54,
+            ),
+            onPressed: vm.togglePassword,
+          )
+              : null,
 
           contentPadding: const EdgeInsets.symmetric(
             horizontal: 16,

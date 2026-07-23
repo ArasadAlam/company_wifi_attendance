@@ -1,120 +1,109 @@
 import 'package:get/get.dart';
-import 'package:flutter/material.dart';
-import 'package:geolocator/geolocator.dart';
-import '../../app/data/database/database_helper.dart';
+import '../../../app/data/models/attendance_model.dart';
+import '../../app/services/local_storage_service.dart';
 
-class LeaderAttendanceController extends GetxController {
+class CompanyListController extends GetxController {
 
-  TextEditingController name = TextEditingController();
-  TextEditingController department = TextEditingController();
+  /// ===============================
+  /// OBSERVABLES
+  /// ===============================
+  var employeeList = <AttendanceModel>[].obs;
+  var filteredList = <AttendanceModel>[].obs;
 
-  var latitude = "".obs;
-  var longitude = "".obs;
+  /// ✅ FIXED STORAGE KEY (COMPANY)
+  final LocalStorageService storage =
+  LocalStorageService(storageKey: "company_attendance");
 
-  var checkIn = "".obs;
-  var checkOut = "".obs;
-  var status = "".obs;
+  var searchQuery = ''.obs;
+  var selectedDate = ''.obs;
 
-  double officeLat = 28.58587733071429;
-  double officeLng = 77.31272500313766;
-
-  Future getLocation() async {
-
-    LocationPermission permission = await Geolocator.requestPermission();
-
-    Position position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high);
-
-    latitude.value = position.latitude.toString();
-    longitude.value = position.longitude.toString();
+  @override
+  void onInit() {
+    super.onInit();
+    loadEmployees();
   }
 
-  double calculateDistance(double lat,double lng){
+  /// ===============================
+  /// LOAD DATA
+  /// ===============================
+  Future<void> loadEmployees() async {
+    final data = await storage.getAttendanceList();
 
-    return Geolocator.distanceBetween(
-        officeLat,
-        officeLng,
-        lat,
-        lng
-    );
+    /// Latest first
+    employeeList.value = data.reversed.toList();
+
+    applyFilter();
   }
 
-  Future markCheckIn() async {
+  /// ===============================
+  /// SEARCH + FILTER
+  /// ===============================
+  void applyFilter() {
+    List<AttendanceModel> temp = [...employeeList];
 
-    await getLocation();
-
-    double distance = calculateDistance(
-        double.parse(latitude.value),
-        double.parse(longitude.value)
-    );
-
-    if(distance > 100){
-
-      Get.snackbar("Error","You are outside office location");
-
-      return;
+    /// 🔍 Search by name
+    if (searchQuery.value.isNotEmpty) {
+      temp = temp.where((e) =>
+          e.name.toLowerCase().contains(
+              searchQuery.value.toLowerCase())).toList();
     }
 
-    DateTime now = DateTime.now();
-
-    checkIn.value = TimeOfDay.now().format(Get.context!);
-
-    // Office Time
-    DateTime officeTime = DateTime(
-        now.year,
-        now.month,
-        now.day,
-        10,
-        0,
-        0
-    );
-
-    if(now.isBefore(officeTime) || now.isAtSameMomentAs(officeTime)){
-
-      status.value = "Present";
-
-    }else{
-
-      Duration lateDuration = now.difference(officeTime);
-
-      int hours = lateDuration.inHours;
-      int minutes = lateDuration.inMinutes.remainder(60);
-      int seconds = lateDuration.inSeconds.remainder(60);
-
-      status.value = "Late : ${hours}h ${minutes}m ${seconds}s";
-
+    /// 📅 Filter by date
+    if (selectedDate.value.isNotEmpty) {
+      temp = temp
+          .where((e) => e.date == selectedDate.value)
+          .toList();
     }
 
+    filteredList.value = temp;
   }
 
-  Future markCheckOut() async {
-
-    checkOut.value = TimeOfDay.now().format(Get.context!);
-
+  void search(String value) {
+    searchQuery.value = value;
+    applyFilter();
   }
 
-  Future saveAttendance() async {
-
-    final db = await DatabaseHelper.instance.database;
-
-    String todayDate =
-        "${DateTime.now().year}-${DateTime.now().month}-${DateTime.now().day}";
-
-    await db.insert("leaders", {
-
-      "name": name.text,
-      "department": department.text,
-      "date": todayDate,
-      "checkIn": checkIn.value,
-      "checkOut": checkOut.value,
-      "status": status.value,
-      "latitude": latitude.value,
-      "longitude": longitude.value
-
-    });
-
-    Get.snackbar("Success","Attendance Saved Successfully");
-
+  void filterByDate(String date) {
+    selectedDate.value = date;
+    applyFilter();
   }
 
+  void clearFilter() {
+    searchQuery.value = '';
+    selectedDate.value = '';
+    loadEmployees();
+  }
+
+  /// ===============================
+  /// DELETE EMPLOYEE (SAFE)
+  /// ===============================
+  Future<void> deleteEmployee(int index) async {
+    try {
+      final item = filteredList[index];
+
+      /// Remove correct item from main list
+      employeeList.removeWhere((e) =>
+      e.employeeId == item.employeeId &&
+          e.date == item.date &&
+          e.checkIn == item.checkIn);
+
+      /// 🔄 Update storage
+      await storage.clearAll();
+
+      for (var e in employeeList) {
+        await storage.saveAttendance(e);
+      }
+
+      applyFilter();
+
+      Get.snackbar("Deleted", "Employee removed ✅");
+    } catch (e) {
+      Get.snackbar("Error", "Delete failed");
+    }
+  }
+
+  /// ===============================
+  /// SUMMARY
+  /// ===============================
+  int get totalPresent => employeeList.length;
 }

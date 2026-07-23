@@ -4,14 +4,27 @@ import '../../routes/app_routes.dart';
 
 class LoginViewModel extends GetxController {
 
+  /// Controllers
   final TextEditingController nameController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
 
+  /// Password Hide / Show
+  RxBool isPasswordHidden = true.obs;
+
+  void togglePassword() {
+    isPasswordHidden.value = !isPasswordHidden.value;
+  }
+
+  /// Login Function
   void login() {
 
-    final String name = nameController.text.trim().toLowerCase();
-    final String password = passwordController.text.trim();
+    /// Keyboard close
+    FocusManager.instance.primaryFocus?.unfocus();
 
+    final name = nameController.text.trim().toLowerCase();
+    final password = passwordController.text.trim();
+
+    /// Validation
     if (name.isEmpty || password.isEmpty) {
       Get.snackbar(
         "Error",
@@ -21,43 +34,42 @@ class LoginViewModel extends GetxController {
       return;
     }
 
-    /// ADMIN → MASTER DASHBOARD
+    /// Login Logic
     if (name == "admin" && password == "123") {
+
+      /// MASTER LOGIN
       Get.offAllNamed(AppRoutes.MASTER);
-    }
 
-    /// EMPLOYEE → EMPLOYEE HOME
-    else if (name == "employee" && password == "123") {
-      Get.offAllNamed(AppRoutes.EMPLOYEE);
-    }
+    } else if (name == "employee" && password == "123") {
 
-    /// LEADER → LEADER HOME
-    else if (name == "leader" && password == "123") {
-      Get.offAllNamed(AppRoutes.LEADER);
-    }
+      /// EMPLOYEE LOGIN
+      Get.offAllNamed(AppRoutes.DASHBOARD);
 
-    /// COMPANY ADMIN (Optional)
-    else if (name == "company" && password == "123") {
+    } else if (name == "leader" && password == "123") {
+
+      /// LEADER LOGIN
+      Get.offAllNamed(AppRoutes.DASHBOARD);
+
+    } else if (name == "company" && password == "123") {
+
+      /// COMPANY LOGIN
       Get.offAllNamed(AppRoutes.COMPANY);
-    }
 
-    else if (name == "profile" && password == "123") {
-      Get.offAllNamed(AppRoutes.EMPLOYEE_PROFILE);
-    }
+    } else {
 
-    // else if (name == "list" && password == "123") {
-    //   Get.offAllNamed(AppRoutes.EMPLOYEE_LIST);
-    // }
-
-    else {
       Get.snackbar(
         "Login Failed",
         "Invalid Credentials",
         snackPosition: SnackPosition.BOTTOM,
       );
     }
+
+    /// Debug Print
+    print("Name: $name");
+    print("Password: $password");
   }
 
+  /// Dispose Controllers
   @override
   void onClose() {
     nameController.dispose();

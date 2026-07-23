@@ -27,7 +27,7 @@ class LocationController extends GetxController {
 
       LocationModel location = LocationModel(
           latitude: latitude.value,
-          longitude: longitude.value
+          longitude: longitude.value, time: ''
       );
 
       await _repository.saveOfficeLocation(location);
